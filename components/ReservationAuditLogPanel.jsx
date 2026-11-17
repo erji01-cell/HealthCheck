@@ -205,6 +205,11 @@ export default function ReservationAuditLogPanel({
                           <span>{log.operation === 'UPDATE' ? '変更内容' : `${meta.label}時の予約概要`}</span>
                           <span>操作元: {log.source === 'reservation_form' ? '予約画面' : '保守・直接操作'}</span>
                         </div>
+                        {log.operation === 'UPDATE' && (
+                          <p className="mb-2 break-words text-xs text-slate-700">
+                            <span className="font-bold">新規登録時の担当者：</span>{log.old_data?.staff_name?.trim() || log.new_data?.staff_name?.trim() || '不明'}
+                          </p>
+                        )}
                         <div className="overflow-hidden rounded-md border border-slate-200 bg-white">
                           <div className="grid grid-cols-[180px_1fr_1fr] bg-slate-100 text-xs font-black text-slate-500">
                             <div className="border-r border-slate-200 px-3 py-2">項目</div>
