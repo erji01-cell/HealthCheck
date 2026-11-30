@@ -44,6 +44,7 @@ import {
 import ReservationDetailCard from './components/ReservationDetailCard.jsx';
 import TodayReservationsModal from './components/TodayReservationsModal.jsx';
 import PendingReservationsModal from './components/PendingReservationsModal.jsx';
+import ReservationHistoryModal from './components/ReservationHistoryModal.jsx';
 import { PENDING_WARNING_DAYS, isPendingOverdue } from './lib/pendingReservations.js';
 import KenshinCertificate from './components/KenshinCertificate.jsx';
 import RecordSheetPreview from './components/RecordSheetPreview.jsx';
@@ -406,6 +407,9 @@ export default function App() {
   const [auditLogs, setAuditLogs] = useState([]);
   const [auditLogsLoading, setAuditLogsLoading] = useState(false);
   const [auditLogsError, setAuditLogsError] = useState('');
+  // 予約フォームで開いている予約1件の変更履歴
+  const [reservationHistory, setReservationHistory] = useState(null);
+  const reservationHistoryRequestRef = useRef(0);
   const [auditQuery, setAuditQuery] = useState('');
   const [auditOperation, setAuditOperation] = useState('');
   const restoreInputRef = useRef(null);
@@ -994,6 +998,38 @@ export default function App() {
       setAuditLogs(data || []);
     }
     setAuditLogsLoading(false);
+  };
+
+  const HISTORY_SEARCH_LIMIT = 500;
+  const loadReservationHistory = async (reservationId, patientName) => {
+    if (!session || !reservationId) return;
+    const requestId = ++reservationHistoryRequestRef.current;
+    const targetId = String(reservationId);
+    setReservationHistory({ reservationId: targetId, patientName, logs: [], loading: true, error: '', truncated: false });
+    // 既存の閲覧用RPCを予約IDで検索し、同じ予約IDの記録だけに絞る（部分一致で他の予約も返るため）
+    const { data, error } = await supabase.rpc('get_health_reservation_audit_logs', {
+      p_query: targetId,
+      p_operation: null,
+      p_limit: HISTORY_SEARCH_LIMIT,
+    });
+    if (requestId !== reservationHistoryRequestRef.current) return;
+    if (error) {
+      console.error('予約の変更履歴の読み込みに失敗しました:', error);
+      setReservationHistory(prev => prev && { ...prev, loading: false, error: `変更履歴を読み込めませんでした。${formatSupabaseError(error)}` });
+      return;
+    }
+    const rows = data || [];
+    setReservationHistory(prev => prev && {
+      ...prev,
+      loading: false,
+      logs: rows.filter(log => String(log.reservation_id) === targetId),
+      truncated: rows.length >= HISTORY_SEARCH_LIMIT,
+    });
+  };
+
+  const closeReservationHistory = () => {
+    reservationHistoryRequestRef.current += 1;
+    setReservationHistory(null);
   };
 
   const changeAuditOperation = (operation) => {
@@ -4230,6 +4266,15 @@ export default function App() {
                 >
                   <PauseCircle size={16} /> 日付未定で保留にする
                 </button>
+                {editingReservationId && (
+                  <button
+                    type="button"
+                    onClick={() => loadReservationHistory(editingReservationId, formData.name)}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-purple-200 bg-white py-2 text-sm font-bold text-purple-700 hover:bg-purple-50"
+                  >
+                    <History size={16} /> この予約の変更履歴
+                  </button>
+                )}
                 {saveStatus === 'error' && saveErrorMessage && (
                   <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs font-bold text-red-700">
                     {saveErrorMessage}
@@ -6450,6 +6495,18 @@ export default function App() {
                   setShowTodayReservationsModal(false);
                   fetchReservationDetailById(reservation.id);
                 }}
+              />
+            )}
+
+            {reservationHistory && (
+              <ReservationHistoryModal
+                patientName={reservationHistory.patientName}
+                logs={reservationHistory.logs}
+                loading={reservationHistory.loading}
+                error={reservationHistory.error}
+                truncated={reservationHistory.truncated}
+                onClose={closeReservationHistory}
+                onRefresh={() => loadReservationHistory(reservationHistory.reservationId, reservationHistory.patientName)}
               />
             )}
 

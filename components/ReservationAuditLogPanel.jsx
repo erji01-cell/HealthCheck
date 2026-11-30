@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronUp, History, RefreshCw, Search } from 'lucide-react';
 
-const OPERATION_META = {
+export const OPERATION_META = {
   INSERT: { label: '新規登録', className: 'border-emerald-200 bg-emerald-50 text-emerald-700' },
   UPDATE: { label: '修正', className: 'border-blue-200 bg-blue-50 text-blue-700' },
   DELETE: { label: '削除', className: 'border-rose-200 bg-rose-50 text-rose-700' },
@@ -41,6 +41,7 @@ const FIELD_LABELS = {
   item_x_ray: 'レントゲン',
   item_ecg: '心電図',
   item_blood: '採血',
+  item_blood_toshinkyo_basic: '採血 東振協基本ｾｯﾄ',
   item_hba1c: 'HbA1c',
   item_endoscopy: '胃内視鏡',
   item_echo: '腹部エコー',
@@ -60,13 +61,15 @@ const FIELD_LABELS = {
   item_hcv_ab: 'HCV抗体',
   item_syphilis: '梅毒STS',
   item_mrsa: 'MRSA・黄色ブドウ球菌',
+  pending_original_date: '保留前の予約日',
+  pending_since: '保留開始日時',
   updated_at: '更新日時',
 };
 
 const SUMMARY_FIELDS = ['date', 'patient_id', 'patient_name', 'company_name', 'purpose', 'staff_name', 'payment_type', 'fee', 'others'];
 const HIDDEN_CHANGE_FIELDS = new Set(['id', 'created_at', 'updated_at', 'user_id']);
 
-const formatDateTime = (value) => {
+export const formatDateTime = (value) => {
   if (!value) return '-';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return String(value);
@@ -85,9 +88,16 @@ const formatValue = (key, value) => {
   return String(value);
 };
 
+const SOURCE_LABELS = {
+  reservation_form: '予約画面',
+  weekday_correction: '曜日の一括修正',
+};
+
+export const getSourceLabel = (source) => SOURCE_LABELS[source] || '保守・直接操作';
+
 const getReservationData = (log) => log.new_data || log.old_data || {};
 
-const getChangeRows = (log) => {
+export const getChangeRows = (log) => {
   const oldData = log.old_data || {};
   const newData = log.new_data || {};
   const fields = log.operation === 'UPDATE'
@@ -203,7 +213,7 @@ export default function ReservationAuditLogPanel({
                       <div className="border-t border-purple-100 bg-purple-50/30 px-6 py-4">
                         <div className="mb-2 flex items-center justify-between text-xs font-bold text-slate-500">
                           <span>{log.operation === 'UPDATE' ? '変更内容' : `${meta.label}時の予約概要`}</span>
-                          <span>操作元: {log.source === 'reservation_form' ? '予約画面' : '保守・直接操作'}</span>
+                          <span>操作元: {getSourceLabel(log.source)}</span>
                         </div>
                         {log.operation === 'UPDATE' && (
                           <p className="mb-2 break-words text-xs text-slate-700">
