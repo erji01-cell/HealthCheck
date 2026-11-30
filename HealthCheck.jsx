@@ -2245,7 +2245,8 @@ export default function App() {
 
     const record = {
       date: saveDate,
-      day_of_week: saveDate ? formData.dayOfWeek : '',
+      // 入力欄の曜日はリセット時に「明日」の曜日が残ることがあるため、保存する予約日から求める
+      day_of_week: saveDate ? getWeekdayFromIso(saveDate) : '',
       pending_original_date: saveDate ? null : (original?.pending_original_date || originalDate),
       pending_since: saveDate ? null : (original?.pending_since || new Date().toISOString()),
       patient_id: formData.id,
