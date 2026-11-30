@@ -29,6 +29,12 @@
 
 ---
 
+## 2026-11-30 15:05(職場) Claude Code / Claude Opus 5.5
+- **作業内容**: ユーザーの依頼で、直下 14:58 の「この予約の変更履歴」ボタンを機能は残したまま一時的に非表示にした。`HealthCheck.jsx` 冒頭の定数 `SHOW_RESERVATION_HISTORY_BUTTON = false` で表示を止めており、`true` に戻すと再表示される。患者管理の「予約操作履歴」は従来どおり使える。
+- **変更ファイル**: HealthCheck.jsx、AGENT_LOG.md
+- **検証結果**: `npm run build` 成功。
+- **次の課題 / 残タスク**: ボタンを再表示するかどうかはユーザーの判断待ち。再表示した後に、本番画面で実データの履歴を確認すること。
+
 ## 2026-11-30 14:58(職場) Claude Code / Claude Opus 5.5
 - **作業内容**: 直下 14:34 の案1を実装した。既存予約を編集中のとき、予約フォームに「この予約の変更履歴」ボタンを表示する（患者管理のパスワードは不要）。押すと、その予約1件の監査ログを閲覧専用モーダルで表示する。修正は変わった項目の変更前/変更後、新規登録・削除はその時点の内容を出し、日時・担当者・操作元も表示する。履歴は既存RPC `get_health_reservation_audit_logs` を予約IDで最大500件検索し、予約IDが完全一致するものだけに絞る（SQL追加なし）。500件に達したときは、患者管理で確認するよう注意を表示する。監査ログの項目名に保留前の予約日・保留開始日時・採血 東振協基本ｾｯﾄを追加し、操作元 `weekday_correction` は「曜日の一括修正」と表示する。
 - **変更ファイル**: HealthCheck.jsx、components/ReservationHistoryModal.jsx（新規）、components/ReservationAuditLogPanel.jsx（補助関数をexport、項目名を追加）、AGENT_LOG.md

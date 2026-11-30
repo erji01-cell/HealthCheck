@@ -72,6 +72,9 @@ import {
   calculateAgRatio,
 } from './lib/kenshinUtils.js';
 
+// 予約フォームの「この予約の変更履歴」ボタンは一時的に非表示中。true に戻すと再表示される（機能本体は残してある）
+const SHOW_RESERVATION_HISTORY_BUTTON = false;
+
 const supabase = createClient(
   import.meta.env.VITE_SUPABASE_URL,
   import.meta.env.VITE_SUPABASE_KEY
@@ -4266,7 +4269,7 @@ export default function App() {
                 >
                   <PauseCircle size={16} /> 日付未定で保留にする
                 </button>
-                {editingReservationId && (
+                {SHOW_RESERVATION_HISTORY_BUTTON && editingReservationId && (
                   <button
                     type="button"
                     onClick={() => loadReservationHistory(editingReservationId, formData.name)}
