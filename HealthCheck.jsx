@@ -46,6 +46,7 @@ import TodayReservationsModal from './components/TodayReservationsModal.jsx';
 import PendingReservationsModal from './components/PendingReservationsModal.jsx';
 import ReservationHistoryModal from './components/ReservationHistoryModal.jsx';
 import { PENDING_WARNING_DAYS, isPendingOverdue } from './lib/pendingReservations.js';
+import { appendDateChangeNote } from './lib/dateChangeNote.js';
 import KenshinCertificate from './components/KenshinCertificate.jsx';
 import RecordSheetPreview from './components/RecordSheetPreview.jsx';
 import AttachmentSheet from './components/AttachmentSheet.jsx';
@@ -2281,6 +2282,9 @@ export default function App() {
     const paymentType = getReservationPaymentType(formData.purpose, formData.paymentType);
 
     const company = resolveSelectedHealthCompany(formData.companyId, formData.companyName);
+    // 既存予約の日付を変えたときは備考に「〇月〇日から変更」を追記する（保留中なら保留前の日付から）
+    const previousDate = targetId ? (originalDate || original?.pending_original_date || null) : null;
+    const others = saveDate && previousDate ? appendDateChangeNote(formData.others, previousDate, saveDate) : formData.others;
 
     const record = {
       date: saveDate,
@@ -2342,7 +2346,7 @@ export default function App() {
       has_dedicated_form: formData.hasDedicatedForm,
       payment_type: paymentType,
       fee: fee,
-      others: formData.others,
+      others,
       bp_measure_count: items.bloodPressure ? parseInt(formData.bpMeasureCount || '1', 10) : null,
       bp1_sys: formData.bp1Sys, bp1_dia: formData.bp1Dia,
       bp2_sys: items.bloodPressure && formData.bpMeasureCount === '2' ? formData.bp2Sys : '',
@@ -2369,7 +2373,7 @@ export default function App() {
     } else {
       const savedReservationMonth = (saveDate || getLocalIsoDate()).slice(0, 7);
       setSaveStatus('saved');
-      setFormData(prev => ({ ...prev, ...(saveDate ? {} : { date: '', dayOfWeek: '' }), companyId: company.id || '', companyName: company.name || '', paymentType }));
+      setFormData(prev => ({ ...prev, ...(saveDate ? {} : { date: '', dayOfWeek: '' }), companyId: company.id || '', companyName: company.name || '', paymentType, others }));
       if (editingReservationId) setEditingReservationId(null);
       setEditingPendingInfo(null);
       if (!saveDate) setShowPendingModal(true);

@@ -83,6 +83,8 @@ Adding or changing a purpose usually means touching several coordinated places:
 
 The auto-note effect rewrites `formData.others` on purpose/item change; it strips its own previously generated lines (`stripKuritasBloodNotes`, plus an explicit list of known note constants) and re-appends them, preserving manually typed lines. When adding a new auto-note constant, add it to that strip list too, or it will duplicate.
 
+Separately, `performSave` appends a `M月D日から変更` line (`lib/dateChangeNote.js`; the year is prefixed only when it differs) to `others` whenever an existing reservation is saved with a different date (from a pending reservation, the previous date is `pending_original_date`). It appends one line per change and is treated as a manually typed line, so it is not in the strip list. Holding and pending restore do not write it.
+
 ### Adding a reservation field
 
 `HEALTH_RESERV_SAVE_COLUMNS` in `HealthCheck.jsx` is an explicit allowlist; `sanitizeHealthReservRecord` drops anything not in it before insert/update. A new field silently fails to persist unless added there. It also needs a DB column — see migrations below.
