@@ -98,7 +98,7 @@ const getCompanyLooseKey = (value = '') =>
     .replace(/合同会社|\(同\)/g, '(同)');
 
 // 団体管理を開くときのパスワード（VaxCheck の団体管理と共通）
-const COMPANY_MANAGEMENT_PASSWORD = '0125';
+const COMPANY_MANAGEMENT_PASSWORD = '1410';
 const CALENDAR_COMPANY_STORAGE_KEY = 'health_check_calendar_company_id';
 
 const fromSnakeCaseRow = (row) => {
@@ -5069,7 +5069,7 @@ export default function App() {
               onClick={async () => {
                 const pw = window.prompt('患者管理のパスワードを入力してください');
                 if (pw === null) return;
-                if (pw !== '0125') { showNotice('パスワードが違います'); return; }
+                if (pw !== '1410') { showNotice('パスワードが違います'); return; }
                 setPatientManagementTab('backup');
                 setShowBackupModal(true);
                 setBackupMessage('');
